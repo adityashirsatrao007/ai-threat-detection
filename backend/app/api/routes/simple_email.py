@@ -11,7 +11,7 @@ DELETE /email/accounts/{id} — Disconnect email
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from cryptography.fernet import Fernet
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -214,7 +214,7 @@ def scan_emails(
                     logger.warning(f"Failed to analyze email: {e}")
 
             # Update last synced
-            account.last_synced_at = datetime.now(timezone.utc)
+            account.last_synced_at = datetime.now(UTC)
             db.commit()
 
         except Exception as exc:

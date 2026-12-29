@@ -43,8 +43,8 @@ jobs:
           pip install -r backend/requirements.txt pytest
       - name: Verify imports
         run: python -c "import fastapi, sqlalchemy, httpx, passlib, jose, pydantic, celery, redis; print('All imports OK')"
-      - name: Collect tests
-        run: python -m pytest --collect-only || true
+      - name: Run unit tests
+        run: python -m pytest tests -v
 
   docker:
     runs-on: ubuntu-latest

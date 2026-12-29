@@ -24,7 +24,7 @@ URL_REGEX = re.compile(
     r"localhost|"
     r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})"
     r"(?::\d+)?"
-    r"(?:/?|[/?]\S+)",
+    r"(?:[/?]\S*)?",
     re.IGNORECASE,
 )
 
@@ -66,7 +66,8 @@ class URLDetector:
 
     def extract_urls(self, text: str) -> list[str]:
         """Extract all HTTP/HTTPS URLs from a body of text."""
-        return list(set(URL_REGEX.findall(text)))
+        # Drop punctuation that belongs to the sentence, not to the link.
+        return list({url.rstrip(".,;:!?)]}>\"'") for url in URL_REGEX.findall(text)})
 
     def analyze_url(self, url: str) -> URLAnalysisResult:
         result = URLAnalysisResult(url=url)

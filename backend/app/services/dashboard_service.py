@@ -5,7 +5,7 @@ Provides aggregated statistics and trend data for the frontend dashboard.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import desc, func
 from sqlalchemy.orm import Session
@@ -43,7 +43,7 @@ class DashboardService:
 
     def get_stats(self, db: Session, user: User) -> DashboardStats:
         """Return high-level KPI statistics."""
-        today_start = datetime.now(timezone.utc).replace(
+        today_start = datetime.now(UTC).replace(
             hour=0, minute=0, second=0, microsecond=0
         )
 
@@ -103,7 +103,7 @@ class DashboardService:
         Return daily threat counts and average risk scores per channel
         over the past N days.
         """
-        since = datetime.now(timezone.utc) - timedelta(days=days)
+        since = datetime.now(UTC) - timedelta(days=days)
 
         t_query = self._filter_threat_query(db.query(Threat), user)
         

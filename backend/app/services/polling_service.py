@@ -6,7 +6,7 @@ Supports both OAuth Gmail accounts AND simple IMAP (App Password) accounts.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
@@ -154,7 +154,7 @@ class PollingService:
             )
 
     def _update_sync_time(self, account: EmailAccount, db: Session) -> None:
-        account.last_synced_at = datetime.now(timezone.utc)
+        account.last_synced_at = datetime.now(UTC)
         db.commit()
 
 

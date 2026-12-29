@@ -7,7 +7,7 @@ and handles alert acknowledgment.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
@@ -124,7 +124,7 @@ class AlertService:
 
         alert.acknowledged = True
         alert.acknowledged_by = user.id
-        alert.acknowledged_at = datetime.now(timezone.utc)
+        alert.acknowledged_at = datetime.now(UTC)
         db.commit()
         db.refresh(alert)
 
@@ -164,7 +164,7 @@ class AlertService:
         
         alerts = query.all()
         count = 0
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         for alert in alerts:
             alert.acknowledged = True
             alert.acknowledged_by = user.id

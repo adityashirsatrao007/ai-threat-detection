@@ -1,6 +1,6 @@
 # Case Study — SentinelX: Real-Time AI Threat Detection Platform
 
-**Role:** Creator / Lead Engineer · **Status:** 🥇 1st place — Hack from the Future 3.0 (600+ teams)
+**Role:** Team member ([team repository](https://github.com/SurajsinghBayas/SentinelX)) · **Status:** 🥇 1st place — Hack from the Future 3.0 (600+ teams)
 
 ## 1. The problem
 
@@ -12,10 +12,10 @@ Phishing, scam, and social-engineering attacks are moving off the inbox and into
 
 A hybrid detection pipeline instead of a single model:
 
-- **NLP classification** — Hugging Face `DistilBERT` + zero-shot classification on message text to catch scam/phishing language even when the URL or sender is novel.
+- **Text classification** — keyword and regex patterns that catch scam and phishing language even when the URL or sender is novel.
 - **Behavioral rule engine** — configurable social-engineering patterns (urgency, credential requests, impersonation signals) that don't depend on any one model.
 - **URL threat scoring** — regex/heuristic extraction with an optional VirusTotal enrichment step.
-- **ML risk scoring** — combines model confidence + behavioral signals into one normalized severity, so a SOC can prioritize instead of triage 100 alerts.
+- **Risk scoring** — a weighted sum of the text, behavior, URL and reputation scores into one normalized severity, so a SOC can prioritize instead of triage 100 alerts.
 
 Messages flow through an async pipeline: ingest → analysis → scoring → alerting, decoupled with a broker so heavy model work never blocks ingestion.
 
@@ -24,9 +24,9 @@ Messages flow through an async pipeline: ingest → analysis → scoring → ale
 ```
 Email / SMS / Voice ──▶ API ──▶ Celery workers (per channel queues)
                                   │
-                                  ├─ DistilBERT / zero-shot NLP scoring
+                                  ├─ Keyword / regex text scoring
                                   ├─ Behavioral rule engine
-                                  └─ URL enrichment → ML risk score
+                                  └─ URL enrichment → risk score
                                   │
                             PostgreSQL (users, alerts, audit)
                                   │
@@ -53,4 +53,4 @@ Email / SMS / Voice ──▶ API ──▶ Celery workers (per channel queues)
 
 ## 6. What recruiters should ask in interviews
 
-Latency/share of the async pipeline, how the hybrid scores are fused, why DistilBERT over a larger model, and how we made the system explainable for a SOC operator.
+Latency/share of the async pipeline, how the four scores are combined, where rules fail and a trained model would help, and how we made the system explainable for a SOC operator.

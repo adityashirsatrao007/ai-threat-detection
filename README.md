@@ -12,7 +12,9 @@
 
 **AI cybersecurity backend detecting phishing, scams, and social engineering in real-time.**
 
-> **⚡ Impact:** 🥇 **1st place — Hack from the Future 3.0 (600+ teams)** · real-time phishing / scam / social-engineering detection · NLP (DistilBERT) + behavioral rules + ML risk scoring
+> **⚡ Impact:** 🥇 **1st place — Hack from the Future 3.0 (600+ teams)** · real-time phishing / scam / social-engineering detection · keyword and regex text classifier + behavioral rules + weighted risk scoring
+>
+> **Team project.** The original is [SurajsinghBayas/SentinelX](https://github.com/SurajsinghBayas/SentinelX). My merged work there covers the Enron dataset and mobile threat pipeline, SOAR playbooks and investigation tools, and the SOC dashboard.
 >
 > 🖥️ **Live UI:** <https://frontend-fa9srqvov-adityas-projects-7c01ad4a.vercel.app>
 
@@ -28,16 +30,16 @@ SentinelX is a modular, AI-ready backend platform that continuously monitors com
 
 ![Risk scores for 448 emails: all 443 clean Enron messages sit in LOW between 1.0 and 1.4, all 5 injected phishing lures land in CRITICAL at 9.8, with no clean message flagged](figures/risk-separation.png)
 
-From the committed sample `backend/enron_scored_sample.json`: 443 Enron messages plus 5 injected lures, scored by the risk engine. Score bands and the 8.6 CRITICAL floor come from `backend/app/ml/risk_engine.py`.
+From the committed sample `backend/enron_scored_sample.json`: 443 Enron messages plus 5 injected lures, scored by the risk engine. With only 5 positives, all injected, this shows the score bands and is not a detection benchmark. Score bands and the 8.6 CRITICAL floor come from `backend/app/ml/risk_engine.py`.
 
 ### Key Capabilities
 
 | Feature | Technology |
 |---------|-----------|
-| NLP Phishing Detection | HuggingFace DistilBERT / Zero-Shot Classification |
+| Text Phishing Detection | Keyword and regex classifier |
 | Behavioral Analysis | Rule-based social engineering pattern engine |
 | URL Threat Scoring | Regex heuristics + optional VirusTotal API |
-| Speech-to-Text | OpenAI Whisper (tiny → large models) |
+| Speech-to-Text | Whisper large-v3 through the Hugging Face API |
 | Risk Scoring | Weighted multi-signal composite engine |
 | Async Processing | Celery + Redis task queues |
 | Authentication | JWT + bcrypt + RBAC |
@@ -82,7 +84,7 @@ SentinelX Backend
 │   │   └── dashboard_service.py
 │   │
 │   ├── ml/                  # AI/ML inference layer
-│   │   ├── phishing_model.py  # HuggingFace zero-shot classifier
+│   │   ├── phishing_model.py  # Keyword and regex classifier
 │   │   ├── sms_model.py       # SMS-specific scam detector
 │   │   ├── url_detector.py    # URL threat analysis
 │   │   ├── behavior_model.py  # Social engineering pattern engine
@@ -420,9 +422,9 @@ alembic current
 
 ## ML Models
 
-### NLP Classifier (HuggingFace)
+### Text Classifier
 
-The system uses **DistilBERT** in zero-shot classification mode by default.
+`phishing_model.py` scores text with keyword and regex patterns. No transformer is loaded; `NLP_MODEL_NAME` is a reserved setting. Adding a trained model and comparing it with these rules is the next step.
 
 Classification labels:
 - `safe` — No threat detected
@@ -431,8 +433,6 @@ Classification labels:
 - `credential_theft` — Targeting credentials
 - `malicious_link` — Contains malicious URLs
 - `impersonation` — Identity spoofing
-
-**Fallback**: If HuggingFace is unavailable, the system automatically falls back to regex keyword heuristics.
 
 ### Whisper Models
 
@@ -455,7 +455,7 @@ Configure model size in `.env`:
 | `SECRET_KEY` | — | **Required.** 256-bit JWT signing key |
 | `DATABASE_URL` | — | PostgreSQL connection string |
 | `REDIS_URL` | — | Redis connection string |
-| `NLP_MODEL_NAME` | `distilbert-base-uncased` | HuggingFace model name |
+| `NLP_MODEL_NAME` | `distilbert-base-uncased` | Reserved, not used yet |
 | `WHISPER_MODEL_SIZE` | `base` | Whisper model variant |
 | `ALERT_TRIGGER_THRESHOLD` | `61` | Min risk score to generate alert |
 | `VIRUSTOTAL_API_KEY` | — | Optional VirusTotal API key |
